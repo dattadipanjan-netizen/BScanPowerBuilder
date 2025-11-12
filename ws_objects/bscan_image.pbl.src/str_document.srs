@@ -1,0 +1,11 @@
+﻿$PBExportHeader$str_document.srs
+global type str_document from structure
+	double		l_batch_id
+	string		s_document_desc
+	string		s_document_code
+	string		s_batch_location
+	integer		i_pgs_per_document
+	integer		i_scan_dpi
+	integer		i_pages_in_batch
+end type
+

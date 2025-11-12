@@ -1,0 +1,67 @@
+﻿$PBExportHeader$fg_i_get_user_security_cat_other.srf
+global type fg_i_get_user_security_cat_other from function_object
+end type
+
+forward prototypes
+global function integer fg_i_get_user_security_cat_other (integer ai_sec_category_id, string as_company_num)
+end prototypes
+
+global function integer fg_i_get_user_security_cat_other (integer ai_sec_category_id, string as_company_num);
+/////////////////////////////////////////////////////////////////////////
+//
+//  Description:  Global function for security check. 
+//                Determines if user is assigned security catgory/company
+//                sent by calling program.
+//
+//  Returns Zero for no assigned category or error
+//  Returns One, for assigned category
+//
+//  Revision History:
+//  Date       Initials  Description
+// -------------------------------------------
+// 11/30/2005    SF      TPR 37318 - Original
+// 02/27/08      KJA     TPR 39656 - Change reference to parent window
+//                       from w_frame_child to w_rs_login
+/////////////////////////////////////////////////////////////////////////
+LONG		ll_RowCnt
+INTEGER  li_FilterResult
+STRING	ls_Filter
+
+//--------------------------------------------------------------------
+// idw_csr_user_security_cat is a datastore created on w_frame_child
+// Reset filter, so all data can be reviewed 
+//--------------------------------------------------------------------
+w_rs_login.idw_csr_user_security_cat.SetFilter("")
+w_rs_login.idw_csr_user_security_cat.Filter()
+ll_RowCnt = w_rs_login.idw_csr_user_security_cat.RowCount()
+
+IF IsNull(ll_RowCnt) OR ll_RowCnt <= 0 THEN
+	RETURN 0
+END IF
+
+//--------------------------------------------------------------------
+// Filter datastore data based on security category/company number
+// sent by calling program
+//--------------------------------------------------------------------
+ls_Filter = "sec_category_id = " + String(ai_sec_category_id) + &
+            " and company_num = '" + as_company_num + "'"
+
+li_FilterResult = w_rs_login.idw_csr_user_security_cat.SetFilter(ls_filter)
+li_FilterResult = w_rs_login.idw_csr_user_security_cat.Filter()							
+
+//--------------------------------------------------------------------
+// If there is data remaining in datastore, user has
+// security category.
+// Reset filter for datastore
+//--------------------------------------------------------------------
+ll_rowcnt = w_rs_login.idw_csr_user_security_cat.RowCount()
+w_rs_login.idw_csr_user_security_cat.SetFilter("")
+w_rs_login.idw_csr_user_security_cat.Filter()
+
+IF ll_rowcnt = 0 THEN
+	RETURN 0
+ELSE
+	RETURN 1
+END IF
+end function
+
